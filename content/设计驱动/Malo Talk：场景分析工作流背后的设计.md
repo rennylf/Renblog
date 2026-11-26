@@ -1,9 +1,3 @@
----
-title: Malo Talk：场景分析工作流背后的设计
-date: 2026-02-09
-category: 设计驱动
-tags: []
----
 
 ![](../images/VvjNUkGt2dwYTdE8yw640wx_fmtpngfromappmsg.png)
 

@@ -1,9 +1,3 @@
----
-title: 个性化配置博客网站 | Hexo系列（二）
-date: 2023-12-29
-category: MaloTalk
-tags: []
----
 
 **一、博客网站信息架构**
 

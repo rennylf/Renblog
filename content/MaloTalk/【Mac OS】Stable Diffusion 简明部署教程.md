@@ -1,9 +1,3 @@
----
-title: 【Mac OS】Stable Diffusion 简明部署教程
-date: 2023-10-16
-category: MaloTalk
-tags: []
----
 
 **一、前言**
 

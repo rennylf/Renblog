@@ -1,9 +1,3 @@
----
-title: 文本主义 | Taylor Swift 歌词背后的隐秘深渊 （第二篇）
-date: 2024-01-28
-category: MaloTalk
-tags: []
----
 
 《willow》 自然主义
 -------------

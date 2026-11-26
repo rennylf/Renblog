@@ -1,9 +1,3 @@
----
-title: 两年过去，我的Zotero有什么变化？
-date: 2025-08-09
-category: MaloTalk
-tags: []
----
 
 > AI导读
 > 

@@ -1,9 +1,3 @@
----
-title: 文本主义 | Taylor Swift 歌词背后的隐秘深渊 （终篇）
-date: 2024-02-03
-category: MaloTalk
-tags: []
----
 
 Bigger than the whole sky 悲伤迷雾
 ------------------------------

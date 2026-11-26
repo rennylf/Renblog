@@ -1,9 +1,3 @@
----
-title: Rethinking：用原型可以很好地测 HMI 吗？
-date: 2025-01-19
-category: 设计驱动
-tags: []
----
 
 ![](../images/BJy6eGiadgJCqOQ7n6sdCdicsuQ640wx_fmtjpeg.jpeg)
 

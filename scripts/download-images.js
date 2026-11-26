@@ -3,7 +3,7 @@ const path = require("path");
 const https = require("https");
 const http = require("http");
 
-const IMG_DIR = path.join(__dirname, "static", "images");
+const IMG_DIR = path.join(__dirname, "..", "static", "images");
 fs.mkdirSync(IMG_DIR, { recursive: true });
 
 function download(url, filepath) {
@@ -53,7 +53,7 @@ function walk(dir) {
 }
 
 async function main() {
-  const files = walk(path.join(__dirname, "content"));
+  const files = walk(path.join(__dirname, "..", "content"));
   const urlMap = {};
 
   // Collect all mmbiz image URLs

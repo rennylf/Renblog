@@ -1,9 +1,3 @@
----
-title: 《我辈孤雏》：Nostalgia from orphans
-date: 2023-12-17
-category: 我辈孤雏
-tags: []
----
 
 ![](../images/6trE6SOFK1AbBbsbhw640wx_fmtpngfromappmsg.png)
 

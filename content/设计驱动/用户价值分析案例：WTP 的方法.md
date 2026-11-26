@@ -1,9 +1,3 @@
----
-title: 用户价值分析案例：WTP 的方法
-date: 2026-05-08
-category: 设计驱动
-tags: []
----
 
 ![](../images/qialMKncHls52aQ1A640wx_fmtjpegfromappmsg.jpeg)
 

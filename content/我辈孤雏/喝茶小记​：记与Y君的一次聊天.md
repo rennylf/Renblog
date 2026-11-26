@@ -1,9 +1,3 @@
----
-title: 喝茶小记​：记与Y君的一次聊天
-date: 2023-09-30
-category: 我辈孤雏
-tags: []
----
 
 ![](../images/124MVO5NeogoNhlHibBOkF4Sswg640wx_fmtjpeg.jpeg)
 

@@ -1,11 +1,10 @@
 const fs = require("fs");
 const path = require("path");
-const https = require("https");
-const http = require("http");
 
-const SRC = "/Users/renlingfeng/Downloads/微信公众号导出";
-const DEST = "/Users/renlingfeng/Library/CloudStorage/OneDrive-个人/Cherry Studio/Renblog/content";
-const IMG_DIR = "/Users/renlingfeng/Library/CloudStorage/OneDrive-个人/Cherry Studio/Renblog/static/images";
+// 历史导入脚本：把微信公众号导出的 Markdown 清洗后写入 content/。
+// 用法：node scripts/import.js /path/to/微信公众号导出
+const SRC = process.argv[2] || path.join(process.env.HOME, "Downloads", "微信公众号导出");
+const DEST = path.join(__dirname, "..", "content");
 
 // Files to skip (indices, placeholders, already-processed)
 const SKIP = [
@@ -81,35 +80,6 @@ function categorize(title, content) {
   return sorted[0][0];
 }
 
-function downloadImage(url, filepath) {
-  return new Promise((resolve, reject) => {
-    const proto = url.startsWith("https") ? https : http;
-    const req = proto.get(url, { headers: { "User-Agent": "Mozilla/5.0" } }, (res) => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        downloadImage(res.headers.location, filepath).then(resolve).catch(reject);
-        return;
-      }
-      if (res.statusCode !== 200) {
-        reject(new Error(`HTTP ${res.statusCode} for ${url}`));
-        return;
-      }
-      const file = fs.createWriteStream(filepath);
-      res.pipe(file);
-      file.on("finish", () => { file.close(); resolve(); });
-      file.on("error", reject);
-    });
-    req.on("error", reject);
-    req.setTimeout(15000, () => { req.destroy(); reject(new Error("timeout")); });
-  });
-}
-
-function slugify(text) {
-  return text
-    .replace(/[^\w\u4e00-\u9fff-]/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 async function main() {
   const files = fs.readdirSync(SRC).filter((f) => f.endsWith(".md") && !SKIP.includes(f));
 
@@ -117,6 +87,7 @@ async function main() {
 
   // Clean files (keep original remote image URLs)
   const results = [];
+  const configEntries = [];
   for (const file of files) {
     const raw = fs.readFileSync(path.join(SRC, file), "utf8");
     const lines = raw.split("\n");
@@ -156,22 +127,35 @@ async function main() {
     // Categorize
     const category = categorize(title, content);
 
-    // Write cleaned file
-    const frontMatter = `---
-title: ${title}
-date: ${date}
-category: ${category}
----
+    // 写入纯正文到 分类/文件名.md
+    const destFile = path.join(DEST, category, file);
+    fs.mkdirSync(path.dirname(destFile), { recursive: true });
+    fs.writeFileSync(destFile, content);
 
-`;
-    const destFile = path.join(DEST, file);
-    fs.writeFileSync(destFile, frontMatter + content);
+    // 同步登记到 posts.json
+    const baseName = path.basename(file, ".md");
+    configEntries.push({
+      key: `${category}/${file}`,
+      value: title === baseName ? date : { date, title },
+    });
 
     results.push({ file, title, date, category });
     console.log(`  [${category}] ${title} (${date})`);
   }
 
+  const configPath = path.join(DEST, "posts.json");
+  const config = fs.existsSync(configPath)
+    ? JSON.parse(fs.readFileSync(configPath, "utf8"))
+    : {};
+  let conflicts = 0;
+  for (const { key, value } of configEntries) {
+    if (key in config) conflicts++;
+    config[key] = value;
+  }
+  fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
+
   console.log(`\nProcessed ${results.length} files`);
+  if (conflicts) console.log(`覆盖了 ${conflicts} 条已有 posts.json 记录`);
 
   // Summary
   console.log("\n=== Category Summary ===");

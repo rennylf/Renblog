@@ -1,6 +1,5 @@
 const fs = require("fs");
 const path = require("path");
-const matter = require("gray-matter");
 const MarkdownIt = require("markdown-it");
 
 const ROOT = __dirname;
@@ -67,24 +66,92 @@ function collectFiles(dir, base = "") {
   return result;
 }
 
-const posts = [];
-const files = collectFiles(CONTENT);
+// 文章元数据统一存放在 content/posts.json：
+//   "分类/文件名.md": "YYYY-MM-DD"
+// 需要覆盖默认值时写成对象：{ "date": "...", "title": "...", "category": "...", "slug": "..." }
+// 默认值：title = 文件名，category = 所在目录，slug = 文件名 slugify。
+const POSTS_CONFIG = path.join(CONTENT, "posts.json");
 
-for (const file of files) {
-  const raw = fs.readFileSync(path.join(CONTENT, file), "utf8");
-  const { data, content } = matter(raw);
-  const cat = CATEGORIES.find((c) => c.name === (data.category || ""));
-  posts.push({
-    slug: slugify(path.basename(file)),
-    title: data.title || "无标题",
-    date: data.date ? new Date(data.date).toISOString().split("T")[0] : "",
-    content: md.render(content),
-    category: cat ? cat.name : "",
-    categorySlug: cat ? cat.slug : "",
-  });
+function fail(errors) {
+  console.error(`\n构建中止，content/posts.json 与文章文件不一致：\n`);
+  errors.forEach((e) => console.error(`  - ${e}`));
+  console.error("");
+  process.exit(1);
 }
 
-posts.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+function loadPosts() {
+  let config;
+  try {
+    config = JSON.parse(fs.readFileSync(POSTS_CONFIG, "utf8"));
+  } catch (e) {
+    console.error(`无法读取 ${POSTS_CONFIG}: ${e.message}`);
+    process.exit(1);
+  }
+
+  const files = collectFiles(CONTENT);
+  const fileSet = new Set(files);
+  const errors = [];
+
+  // 配置 → 文件
+  for (const rel of Object.keys(config)) {
+    if (!rel.endsWith(".md") || rel === "about.md") {
+      errors.push(`配置项不是有效的文章路径：${rel}`);
+    } else if (!fileSet.has(rel)) {
+      errors.push(`配置中的文件不存在：${rel}`);
+    }
+  }
+  // 文件 → 配置
+  for (const rel of files) {
+    if (!(rel in config)) errors.push(`文章未登记到 posts.json：${rel}`);
+  }
+  if (errors.length) fail(errors);
+
+  const posts = [];
+  const slugOwners = new Map();
+
+  for (const rel of files) {
+    const rawValue = config[rel];
+    const meta = typeof rawValue === "string" ? { date: rawValue } : rawValue || {};
+    const baseName = path.basename(rel, ".md");
+    const dirCategory = rel.includes("/") ? rel.split("/")[0] : "";
+
+    const title = meta.title === undefined ? baseName : String(meta.title);
+    const categoryName =
+      meta.category === undefined ? dirCategory : String(meta.category);
+    const cat = CATEGORIES.find((c) => c.name === categoryName);
+    const slug = meta.slug === undefined ? slugify(baseName) : String(meta.slug);
+
+    if (!cat) errors.push(`${rel}：分类「${categoryName}」不在 CATEGORIES 中`);
+    if (!meta.date) errors.push(`${rel}：缺少 date`);
+    const parsedDate = meta.date ? new Date(meta.date) : null;
+    if (parsedDate && Number.isNaN(parsedDate.getTime())) {
+      errors.push(`${rel}：无效日期「${meta.date}」`);
+    }
+    if (!slug) errors.push(`${rel}：slug 为空`);
+    if (slugOwners.has(slug)) {
+      errors.push(`slug 重复「${slug}」：${slugOwners.get(slug)} 与 ${rel}`);
+    } else {
+      slugOwners.set(slug, rel);
+    }
+
+    const content = fs.readFileSync(path.join(CONTENT, rel), "utf8");
+    posts.push({
+      slug,
+      title,
+      date: parsedDate ? parsedDate.toISOString().split("T")[0] : "",
+      content: md.render(content),
+      category: cat ? cat.name : "",
+      categorySlug: cat ? cat.slug : "",
+    });
+  }
+
+  if (errors.length) fail(errors);
+
+  posts.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  return posts;
+}
+
+const posts = loadPosts();
 
 // Clean output
 fs.rmSync(OUTPUT, { recursive: true, force: true });
@@ -195,9 +262,7 @@ for (const cat of CATEGORIES) {
 let aboutHtml = "";
 const aboutFile = path.join(CONTENT, "about.md");
 if (fs.existsSync(aboutFile)) {
-  const raw = fs.readFileSync(aboutFile, "utf8");
-  const { content } = matter(raw);
-  aboutHtml = md.render(content);
+  aboutHtml = md.render(fs.readFileSync(aboutFile, "utf8"));
 }
 const aboutBody = render(aboutTpl, { content: aboutHtml });
 fs.writeFileSync(

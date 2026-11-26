@@ -1,9 +1,3 @@
----
-title: 亲爱的G小姐
-date: 2021-01-14
-category: 我辈孤雏
-tags: []
----
 
 ![](../images/dLSFiaTxjhX3QFfQibC9jVFYP6Q640wx_fmtjpeg.jpeg)
 

@@ -1,9 +1,3 @@
----
-title: Redesign：高校在线毕业设计展服务设计 1.0 设计反思
-date: 2023-12-07
-category: 设计驱动
-tags: []
----
 
 ![](../images/qCks0ic1O5rt2GSqpg640wx_fmtpngfromappmsg.png)  
 

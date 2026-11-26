@@ -1,9 +1,3 @@
----
-title: 文本主义 | Taylor Swift 歌词背后的隐秘深渊 （第一篇）
-date: 2024-01-13
-category: MaloTalk
-tags: []
----
 
 专题背景
 ----

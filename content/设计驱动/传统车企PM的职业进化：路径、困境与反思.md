@@ -1,9 +1,3 @@
----
-title: 传统车企PM的职业进化：路径、困境与反思
-date: 2025-10-03
-category: 设计驱动
-tags: []
----
 
 ![](../images/qialMKncHls52aQ1A640wx_fmtjpegfromappmsg.jpeg)
 
