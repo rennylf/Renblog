@@ -1,4 +1,14 @@
 node_modules/
 output/
 .DS_Store
+.tmp.driveupload/
 .claude/
+
+# OpenClaw agent 本地文件，不入库
+AGENTS.md
+BOOTSTRAP.md
+IDENTITY.md
+SOUL.md
+USER.md
+MEMORY.md
+memory/
